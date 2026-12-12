@@ -3,7 +3,7 @@
 export interface EvalData {
     prompt : string; 
     tools : string[];
-    systemPrompt : string; 
+    systemPrompt? : string; 
     config? : {
         Model?: string; 
         Temperature?: number;
@@ -11,8 +11,8 @@ export interface EvalData {
 }
 
 export interface EvalTarget{
-    expected_tool : string [];
-    forbidden_tool : string []; 
+    expected_tool? : string [];
+    forbidden_tool? : string []; 
     category : "golden" |  "secondary" | "negative"
 
 }
