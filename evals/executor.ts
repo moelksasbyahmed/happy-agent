@@ -1,11 +1,13 @@
-import { generateText, stepCountIs, type ModelMessage, type ToolSet } from "ai";
-import {createGoogle, google} from "@ai-sdk/google" 
+import { generateText, LoadAPIKeyError, stepCountIs, type ModelMessage, type ToolSet } from "ai";
+import {createGoogle, createGoogleGenerativeAI,} from "@ai-sdk/google" 
 import { SYSTEM_PROMPT } from "../src/agent/system/prompt.ts";
 import type { EvalData, singleTurnResult } from "./types.ts";
 import { buildMessages } from "./utils.ts";
 import { create } from "node:domain";
 
-
+const google = createGoogleGenerativeAI({
+    apiKey: process.env.GEMENI_API_KEY || "",
+})
 export async function singleturnExecutor(
     data : EvalData, 
     availableTools : ToolSet, 
@@ -17,22 +19,19 @@ export async function singleturnExecutor(
             tools[toolname]=availableTools[toolname]
         }
     }
+    
     const model = google( data.config?.Model || "gemini-3.5-flash",);
     const result = await generateText({
         model,
         messages: messages,
+        instructions : data.systemPrompt ?? SYSTEM_PROMPT,
         tools: tools,
         stopWhen : stepCountIs(1),
         temperature: data.config?.Temperature ?? undefined, 
-        providerOptions: {
-            google: {
-                apiKey: process.env.GEMENI_API_KEY || "",
-            }
-            
-
-        }
+       
         
     })
+    console.log("Result:", result.toolCalls.map((tc)=> ({toolName: tc.toolName, args: "args" in tc ? tc.args :{}})))
     const toolscalls = (result.toolCalls ?? []).map((tc)=> ({
      toolName: tc.toolName, 
     args: "args" in tc ? tc.args :{}
