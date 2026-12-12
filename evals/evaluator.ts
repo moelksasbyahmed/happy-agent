@@ -16,7 +16,7 @@ export function toolsAvoided(
  return target.forbidden_tool.every((toolname)=> output.toolnames.includes(toolname)) ? 0 : 1
 }
 
-export function toolSelectioScore (
+export function toolSelectionScore (
 output : singleTurnResult , 
 target : EvalTarget 
 ):number {
